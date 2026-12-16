@@ -42,10 +42,88 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .stApp { background-color: #0B1120; color: #E2E8F0; }
-    section[data-testid="stSidebar"] { background-color: #0F172A; border-right: 1px solid #1E293B; }
-    .block-container { padding-top: 1.2rem; padding-bottom: 2.2rem; }
+    .stApp { background-color: #0B1120 !important; color: #F1F5F9 !important; }
+    header[data-testid="stHeader"] { background-color: #0B1120 !important; }
+    section[data-testid="stSidebar"] {
+        background-color: #0F172A !important;
+        border-right: 1px solid #1E293B;
+    }
+    .block-container { padding-top: 2.2rem !important; padding-bottom: 2.2rem !important; }
     h1, h2, h3, h4 { color: #F8FAFC !important; }
+
+    /* Contrast ridicat pentru toate etichetele, textele radio, slidere și explicații */
+    div[data-testid="stWidgetLabel"] label,
+    div[data-testid="stWidgetLabel"] p,
+    div[data-testid="stRadio"] label p,
+    div[data-testid="stCaptionContainer"] p,
+    div[data-testid="stMarkdownContainer"] p,
+    div[data-testid="stMarkdownContainer"] li {
+        color: #E2E8F0 !important;
+    }
+
+    /* Menține textul închis la culoare în interiorul câmpurilor albe de input/select */
+    input, textarea { color: #0F172A !important; }
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] div { color: #0F172A !important; }
+    ul[role="listbox"] li { color: #0F172A !important; }
+
+    /* Tab-uri clare și vizibile */
+    button[data-baseweb="tab"] p {
+        color: #CBD5E1 !important;
+        font-weight: 600 !important;
+        font-size: 0.92rem !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] p {
+        color: #34D399 !important;
+    }
+
+    /* Carduri KPI și etichete metrici */
+    div[data-testid="stMetric"] {
+        background-color: #111C30 !important;
+        border: 1px solid #24344D !important;
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+    }
+    div[data-testid="stMetricLabel"] p,
+    div[data-testid="stMetricLabel"] label {
+        color: #CBD5E1 !important;
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+    }
+    div[data-testid="stMetricValue"] div {
+        color: #F8FAFC !important;
+        font-size: 1.38rem !important;
+        font-weight: 700 !important;
+    }
+
+    /* Casete info / alertă și butoane integrate în tema închisă */
+    div[data-testid="stAlert"] {
+        background-color: #132238 !important;
+        border: 1px solid #254166 !important;
+        color: #E2E8F0 !important;
+        border-radius: 10px;
+    }
+    div[data-testid="stAlert"] p { color: #E2E8F0 !important; }
+    div.stButton > button {
+        background-color: #1E293B !important;
+        color: #F8FAFC !important;
+        border: 1px solid #334155 !important;
+        border-radius: 8px;
+        font-weight: 600 !important;
+    }
+    div.stButton > button p { color: #F8FAFC !important; }
+    div.stButton > button:hover {
+        background-color: #15803D !important;
+        border-color: #22C55E !important;
+    }
+
+    /* Chat messages */
+    div[data-testid="stChatMessage"] {
+        background-color: #111C30 !important;
+        border: 1px solid #1E293B !important;
+        border-radius: 10px;
+    }
+
     .hero-box {
         background: linear-gradient(135deg, #0F172A 0%, #143628 55%, #1E293B 100%);
         border: 1px solid #1E3A2F;
@@ -54,16 +132,8 @@ st.markdown(
         margin-bottom: 1.1rem;
         box-shadow: 0 8px 24px rgba(0,0,0,0.35);
     }
-    .hero-title { font-size: 1.7rem; font-weight: 800; color: #F8FAFC; margin: 0; letter-spacing: -0.02em; }
-    .hero-sub { font-size: 0.93rem; color: #A7F3D0; margin: 0.35rem 0 0 0; }
-    div[data-testid="stMetric"] {
-        background-color: #111C30;
-        border: 1px solid #1E293B;
-        border-radius: 12px;
-        padding: 0.8rem 1rem;
-    }
-    div[data-testid="stMetricLabel"] { color: #94A3B8 !important; font-size: 0.82rem !important; }
-    div[data-testid="stMetricValue"] { color: #F8FAFC !important; font-size: 1.35rem !important; }
+    .hero-title { font-size: 1.65rem; font-weight: 800; color: #F8FAFC !important; margin: 0; letter-spacing: -0.02em; }
+    .hero-sub { font-size: 0.93rem; color: #A7F3D0 !important; margin: 0.35rem 0 0 0; }
     .news-card {
         background: #111C30;
         border: 1px solid #1E293B;
@@ -85,7 +155,8 @@ st.markdown(
     .pill-bull { background: #7F1D1D; color: #FECACA; }
     .pill-bear { background: #14532D; color: #BBF7D0; }
     .pill-neut { background: #1E293B; color: #CBD5E1; }
-    /* Ascunde elementele implicite Streamlit în limba engleză pentru o interfață 100% în română */
+
+    /* Ascunde elementele implicite Streamlit în limba engleză */
     #MainMenu { visibility: hidden; }
     footer { visibility: hidden; }
     .stDeployButton { display: none; }
@@ -330,14 +401,24 @@ with t_net:
                 textposition="outside",
             )
         )
+        fig_p.update_traces(textfont=dict(color="#F8FAFC", size=12))
         fig_p.update_layout(
             paper_bgcolor="#0F172A",
             plot_bgcolor="#0F172A",
-            font=dict(color="#E2E8F0"),
-            xaxis=dict(range=[0, 112], title="Scor Stres (0–100)"),
-            yaxis=dict(title=""),
+            font=dict(color="#F1F5F9", size=12),
+            xaxis=dict(
+                range=[0, 115],
+                title=dict(text="Scor Stres (0–100)", font=dict(color="#CBD5E1")),
+                tickfont=dict(color="#CBD5E1"),
+                gridcolor="#1E293B",
+            ),
+            yaxis=dict(
+                title="",
+                tickfont=dict(color="#F8FAFC", size=12),
+                automargin=True,
+            ),
             height=360,
-            margin=dict(l=10, r=25, t=15, b=30),
+            margin=dict(l=10, r=30, t=15, b=35),
         )
         st.plotly_chart(fig_p, use_container_width=True)
 
@@ -368,13 +449,15 @@ with t_port:
         fig_fob.add_trace(go.Scatter(x=hist_fob_df["Săptămâna"], y=hist_fob_df["Est Grâu (RON/t)"], mode="lines+markers", name="Zona Est Grâu", line=dict(color="#38BDF8", width=2.5, dash="dash")))
         fig_fob.add_trace(go.Scatter(x=hist_fob_df["Săptămâna"], y=hist_fob_df["FOB Porumb (RON/t)"], mode="lines+markers", name="FOB Constanța Porumb", line=dict(color="#F59E0B", width=3)))
         fig_fob.update_layout(
-            title="Dinamica săptămânală BRM: FOB Constanța vs. Piața Internă",
+            title=dict(text="Dinamica săptămânală BRM: FOB Constanța vs. Piața Internă", font=dict(color="#F8FAFC")),
             paper_bgcolor="#0F172A",
             plot_bgcolor="#0F172A",
-            font=dict(color="#E2E8F0"),
+            font=dict(color="#F1F5F9"),
+            legend=dict(font=dict(color="#F1F5F9")),
+            xaxis=dict(tickfont=dict(color="#CBD5E1"), gridcolor="#1E293B"),
+            yaxis=dict(title=dict(text="RON/tonă", font=dict(color="#CBD5E1")), tickfont=dict(color="#CBD5E1"), gridcolor="#1E293B"),
             height=300,
             margin=dict(l=15, r=15, t=40, b=20),
-            yaxis_title="RON/tonă",
         )
         st.plotly_chart(fig_fob, use_container_width=True)
 
@@ -394,7 +477,10 @@ with t_port:
         fig_hm.update_layout(
             paper_bgcolor="#0F172A",
             plot_bgcolor="#0F172A",
-            font=dict(color="#E2E8F0", size=11),
+            font=dict(color="#F1F5F9", size=11),
+            xaxis=dict(tickfont=dict(color="#E2E8F0")),
+            yaxis=dict(tickfont=dict(color="#E2E8F0")),
+            coloraxis_colorbar=dict(tickfont=dict(color="#E2E8F0")),
             height=430,
             margin=dict(l=10, r=10, t=20, b=10),
         )
@@ -467,10 +553,12 @@ with t_sim:
             )
         )
         fig_wf.update_layout(
-            title="Descompunerea efectului compus Policriză la nivelul fermei (RON)",
+            title=dict(text="Descompunerea efectului compus Policriză la nivelul fermei (RON)", font=dict(color="#F8FAFC")),
             paper_bgcolor="#0F172A",
             plot_bgcolor="#0F172A",
-            font=dict(color="#E2E8F0"),
+            font=dict(color="#F1F5F9"),
+            xaxis=dict(tickfont=dict(color="#E2E8F0")),
+            yaxis=dict(tickfont=dict(color="#CBD5E1"), gridcolor="#1E293B"),
             height=390,
             margin=dict(l=15, r=15, t=45, b=20),
         )
@@ -496,12 +584,13 @@ with t_sim:
         fig_s.add_trace(go.Scatter(x=pts, y=third_curve, mode="lines+markers", name="Depozitare la terți", line=dict(color="#F59E0B", width=3, dash="dash")))
         fig_s.add_hline(y=0, line_dash="dot", line_color="#94A3B8")
         fig_s.update_layout(
-            title="Rezultat net compus în funcție de șocul bursei externe (%)",
-            xaxis_title="Șoc bursă externă (%)",
-            yaxis_title="RON / fermă",
+            title=dict(text="Rezultat net compus în funcție de șocul bursei externe (%)", font=dict(color="#F8FAFC")),
+            xaxis=dict(title=dict(text="Șoc bursă externă (%)", font=dict(color="#CBD5E1")), tickfont=dict(color="#CBD5E1"), gridcolor="#1E293B"),
+            yaxis=dict(title=dict(text="RON / fermă", font=dict(color="#CBD5E1")), tickfont=dict(color="#CBD5E1"), gridcolor="#1E293B"),
+            legend=dict(font=dict(color="#F1F5F9")),
             paper_bgcolor="#0F172A",
             plot_bgcolor="#0F172A",
-            font=dict(color="#E2E8F0"),
+            font=dict(color="#F1F5F9"),
             height=390,
             margin=dict(l=15, r=15, t=45, b=20),
         )

@@ -107,6 +107,57 @@ def fetch_bnr_rates() -> Dict[str, Any]:
         except Exception:
             continue
 
+    # Fallback live 1: API-ul public BCE / Frankfurter (funcționează stabil din serverele cloud)
+    try:
+        end_d = dt.date.today()
+        start_d = end_d - dt.timedelta(days=7)
+        r_fx = requests.get(
+            f"https://api.frankfurter.app/{start_d.isoformat()}..{end_d.isoformat()}?from=EUR&to=RON,USD",
+            headers=HEADERS,
+            timeout=8,
+        )
+        r_fx.raise_for_status()
+        rates_by_day = r_fx.json().get("rates", {})
+        sorted_dates = sorted(rates_by_day.keys())
+        if sorted_dates:
+            d_last = sorted_dates[-1]
+            d_prev = sorted_dates[-2] if len(sorted_dates) >= 2 else d_last
+            eur_ron = float(rates_by_day[d_last]["RON"])
+            eur_ron_prev = float(rates_by_day[d_prev]["RON"])
+            eur_usd = float(rates_by_day[d_last].get("USD", 1.08))
+            usd_ron = eur_ron / eur_usd if eur_usd else eur_ron * 0.92
+            return {
+                "eur_ron": round(eur_ron, 4),
+                "eur_delta": round(eur_ron - eur_ron_prev, 4),
+                "eur_delta_pct": round(((eur_ron - eur_ron_prev) / eur_ron_prev) * 100, 2) if eur_ron_prev else 0.0,
+                "usd_ron": round(usd_ron, 4),
+                "usd_delta": 0.0,
+                "date": d_last,
+                "source": "BCE / Piață Live",
+                "is_live": True,
+            }
+    except Exception:
+        pass
+
+    # Fallback live 2: Yahoo Finance EURRON=X
+    try:
+        s_fx = _fetch_yahoo_series("EURRON=X", range_str="1mo")
+        if s_fx is not None and len(s_fx) >= 2:
+            eur_ron = float(s_fx.iloc[-1])
+            eur_prev = float(s_fx.iloc[-2])
+            return {
+                "eur_ron": round(eur_ron, 4),
+                "eur_delta": round(eur_ron - eur_prev, 4),
+                "eur_delta_pct": round(((eur_ron - eur_prev) / eur_prev) * 100, 2) if eur_prev else 0.0,
+                "usd_ron": round(eur_ron * 0.925, 4),
+                "usd_delta": 0.0,
+                "date": s_fx.index[-1].strftime("%Y-%m-%d"),
+                "source": "Piață Valutară Live",
+                "is_live": True,
+            }
+    except Exception:
+        pass
+
     return {
         "eur_ron": 4.9775,
         "eur_delta": 0.0010,
